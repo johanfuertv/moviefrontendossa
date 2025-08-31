@@ -1,0 +1,82 @@
+<mat-toolbar class="modern-toolbar">
+  <div class="toolbar-content">
+    <!-- Brand Section -->
+    <div class="brand-section">
+      <button mat-button class="brand-button" (click)="navigateToHome()">
+        <mat-icon class="brand-icon">movie</mat-icon>
+        <span class="brand-text">CineMax</span>
+      </button>
+    </div>
+    
+    <!-- Navigation Section -->
+    <div class="nav-section">
+      <button mat-button class="nav-button" (click)="navigateToHome()">
+        <mat-icon>home</mat-icon>
+        <span>Inicio</span>
+      </button>
+      <button mat-button class="nav-button matrix-button" (click)="navigateToCartelera()">
+        <mat-icon>movie</mat-icon>
+        <span>Cartelera Principal</span>
+      </button>
+    </div>
+    
+    <span class="spacer"></span>
+    
+    <!-- Debug Section (temporary) -->
+    <div class="debug-section" style="margin-right: 20px; font-size: 12px; color: #666; background: #f0f0f0; padding: 5px; border-radius: 3px;">
+      <strong>DEBUG:</strong><br>
+      Auth: {{isAuthenticated() ? 'YES' : 'NO'}}<br>
+      User: {{currentUser()?.firstName || 'NONE'}}<br>
+      Admin: {{isAdmin() ? 'YES' : 'NO'}}<br>
+      Raw: {{currentUser() | json}}<br>
+      <button mat-button color="primary" (click)="refreshAuth()" style="font-size: 10px; margin-top: 5px;">
+        🔄 Refresh Auth
+      </button>
+    </div>
+    
+    <!-- User Section -->
+    <div class="user-section">
+      @if (isAuthenticated()) {
+        <div class="welcome-text">
+          <span class="greeting">Hola,</span>
+          <span class="username">{{currentUser()?.firstName}}!</span>
+        </div>
+        
+        @if (isAdmin()) {
+          <button mat-button class="admin-button" (click)="navigateToAdmin()">
+            <mat-icon>admin_panel_settings</mat-icon>
+            <span>Admin</span>
+          </button>
+        }
+        
+        <button mat-icon-button class="user-menu-button" [matMenuTriggerFor]="userMenu">
+          <mat-icon>account_circle</mat-icon>
+        </button>
+        
+        <mat-menu #userMenu="matMenu" class="modern-menu">
+          <button mat-menu-item (click)="navigateToProfile()">
+            <mat-icon>account_circle</mat-icon>
+            <span>Mi Perfil</span>
+          </button>
+          <button mat-menu-item (click)="logout()" class="logout-item">
+            <mat-icon>logout</mat-icon>
+            <span>Cerrar Sesión</span>
+          </button>
+        </mat-menu>
+      } @else {
+        <button mat-button class="login-button" (click)="navigateToLogin()">
+          <mat-icon>login</mat-icon>
+          <span>Iniciar Sesión</span>
+        </button>
+        <button mat-raised-button class="register-button" (click)="navigateToRegister()">
+          <mat-icon>person_add</mat-icon>
+          <span>Registrarse</span>
+        </button>
+      }
+    </div>
+  </div>
+</mat-toolbar>
+
+<main class="main-content">
+  <router-outlet />
+</main>
