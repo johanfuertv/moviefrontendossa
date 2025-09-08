@@ -11,7 +11,7 @@ export class ImageService {
   private readonly baseUrl = `${environment.apiBaseUrl}`;
 
   // Default poster image when no poster is available
-  private readonly defaultPosterUrl = 'assets/images/default-poster.svg';
+  private readonly defaultPosterUrl = 'https://movie-theater-images.s3.us-east-1.amazonaws.com/default-poster.png';
 
   /**
    * Get the full URL for a movie poster

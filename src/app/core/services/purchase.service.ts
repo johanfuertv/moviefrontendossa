@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, catchError, map, of, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Purchase, PurchaseRequest, PaginatedPurchases } from '../models';
 
@@ -17,9 +17,24 @@ export class PurchaseService {
     return this.http.post<Purchase>(this.baseUrl, purchaseData);
   }
 
-  getUserPurchases(page: number = 0, size: number = 10): Observable<PaginatedPurchases> {
-    const params = { page: page.toString(), size: size.toString() };
-    return this.http.get<PaginatedPurchases>(`${this.baseUrl}/user`, { params });
+  getUserPurchases(): Observable<Purchase[]> {
+    return this.http
+      .get<any>(`${environment.apiBaseUrl}/purchases/my-purchases`)
+      .pipe(
+        map(response => {
+          // Backend returns ApiResponse<List<PurchaseResponse>>
+          if (response && response.data) {
+            return response.data as Purchase[];
+          }
+          return [] as Purchase[];
+        }),
+        catchError(error => {
+          if (error?.status === 401 || error?.status === 403) {
+            return of([] as Purchase[]);
+          }
+          return throwError(() => error);
+        })
+      );
   }
 
   getPurchaseById(id: number): Observable<Purchase> {
@@ -27,7 +42,7 @@ export class PurchaseService {
   }
 
   cancelUserPurchase(id: number): Observable<void> {
-    return this.http.patch<void>(`${this.baseUrl}/${id}/cancel`, {});
+    return this.http.patch<void>(`${environment.apiBaseUrl}/purchases/${id}/cancel`, {});
   }
 
   // Admin endpoints

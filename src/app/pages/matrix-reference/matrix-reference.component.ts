@@ -19,7 +19,7 @@ import { CommonModule } from '@angular/common';
   ],
   template: `
     <div class="matrix-container">
-      <!-- Hero Section -->
+      
       <section class="matrix-hero">
         <div class="matrix-hero-content">
           <div class="hero-text">
@@ -34,7 +34,7 @@ import { CommonModule } from '@angular/common';
             </div>
           </div>
           <div class="hero-poster">
-            <img src="assets/images/matrix-poster.jpg" alt="The Matrix Poster" class="matrix-poster-img">
+            <img src="https://movie-theater-images.s3.us-east-1.amazonaws.com/matrix-poster.jpg" alt="The Matrix Poster" class="matrix-poster-img">
             <div class="poster-glow"></div>
           </div>
         </div>
@@ -47,10 +47,10 @@ import { CommonModule } from '@angular/common';
         </div>
       </section>
 
-      <!-- Movie Information -->
+      
       <section class="movie-info">
         <div class="info-container">
-          <!-- Synopsis -->
+          
           <mat-card class="info-card synopsis-card">
             <mat-card-header>
               <mat-card-title class="section-title">
@@ -68,7 +68,7 @@ import { CommonModule } from '@angular/common';
             </mat-card-content>
           </mat-card>
 
-          <!-- Cast & Crew -->
+          
           <mat-card class="info-card cast-card">
             <mat-card-header>
               <mat-card-title class="section-title">
@@ -112,7 +112,7 @@ import { CommonModule } from '@angular/common';
             </mat-card-content>
           </mat-card>
 
-          <!-- Technical Details -->
+          
           <mat-card class="info-card tech-card">
             <mat-card-header>
               <mat-card-title class="section-title">
@@ -142,7 +142,7 @@ import { CommonModule } from '@angular/common';
             </mat-card-content>
           </mat-card>
 
-          <!-- Awards & Recognition -->
+          
           <mat-card class="info-card awards-card">
             <mat-card-header>
               <mat-card-title class="section-title">
@@ -179,7 +179,7 @@ import { CommonModule } from '@angular/common';
         </div>
       </section>
 
-      <!-- Action Buttons -->
+      
       <section class="action-section">
         <div class="action-buttons">
           <button mat-raised-button class="primary-action-btn" (click)="bookTicket()">
@@ -206,7 +206,7 @@ import { CommonModule } from '@angular/common';
       font-family: 'Courier New', monospace;
     }
 
-    // Hero Section
+    
     .matrix-hero {
       position: relative;
       background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);

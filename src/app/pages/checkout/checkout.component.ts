@@ -600,14 +600,53 @@ export class CheckoutComponent implements OnInit {
     this.purchaseService.createPurchase(purchaseData).subscribe({
       next: (purchase) => {
         this.purchasing.set(false);
-        this.snackBar.open(
-          'Compra realizada exitosamente. Recibirás un email de confirmación.',
-          'Cerrar',
-          {
-            duration: 5000,
-            panelClass: ['success-snackbar']
-          }
-        );
+        
+        console.log('✅ Purchase created successfully:', purchase);
+        console.log('✅ Purchase object:', JSON.stringify(purchase, null, 2));
+        console.log('✅ Purchase type:', typeof purchase);
+        console.log('✅ Purchase keys:', Object.keys(purchase));
+        console.log('✅ Purchase ID:', purchase?.id);
+        console.log('✅ Purchase ID type:', typeof purchase?.id);
+        
+        // Verificar que el ID exista antes de enviar el email
+        if (purchase && purchase.id) {
+          console.log('📧 Sending confirmation email for purchase ID:', purchase.id);
+          this.purchaseService.sendPurchaseConfirmationEmail(purchase.id).subscribe({
+            next: (emailResponse) => {
+              console.log('✅ Email sent successfully:', emailResponse);
+              this.snackBar.open(
+                'Compra realizada exitosamente. Email de confirmación enviado.',
+                'Cerrar',
+                {
+                  duration: 5000,
+                  panelClass: ['success-snackbar']
+                }
+              );
+            },
+            error: (emailError) => {
+              console.error('❌ Error sending confirmation email:', emailError);
+              this.snackBar.open(
+                'Compra realizada exitosamente, pero hubo un problema enviando el email de confirmación.',
+                'Cerrar',
+                {
+                  duration: 5000,
+                  panelClass: ['warning-snackbar']
+                }
+              );
+            }
+          });
+        } else {
+          console.error('❌ Purchase ID is undefined:', purchase);
+          this.snackBar.open(
+            'Compra realizada exitosamente',
+            'Cerrar',
+            {
+              duration: 5000,
+              panelClass: ['warning-snackbar']
+            }
+          );
+        }
+        
         this.router.navigate(['/']);
       },
       error: (error) => {

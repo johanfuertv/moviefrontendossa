@@ -13,7 +13,7 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatMenuModule } from '@angular/material/menu';
 import { CommonModule } from '@angular/common';
-import { MovieService } from '../../../core/services';
+import { MovieService, ImageService } from '../../../core/services';
 import { Movie, MovieRequest, PaginatedMovies, MovieClassification, MOVIE_CLASSIFICATIONS, MOVIE_GENRES } from '../../../core/models';
 import { SpinnerComponent, ConfirmationModalComponent } from '../../../shared/components';
 
@@ -257,11 +257,7 @@ export class MovieFormDialogComponent {
                   <th mat-header-cell *matHeaderCellDef>Póster</th>
                   <td mat-cell *matCellDef="let movie">
                     <div class="poster-thumbnail">
-                      @if (movie.posterUrl) {
-                        <img [src]="movie.posterUrl" [alt]="movie.title" />
-                      } @else {
-                        <mat-icon>movie</mat-icon>
-                      }
+                      <img [src]="getPosterUrl(movie.posterUrl)" [alt]="movie.title" />
                     </div>
                   </td>
                 </ng-container>
@@ -472,6 +468,7 @@ export class MovieFormDialogComponent {
 })
 export class MovieManagementComponent implements OnInit {
   private readonly movieService = inject(MovieService);
+  private readonly imageService = inject(ImageService);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
 
@@ -646,5 +643,9 @@ export class MovieManagementComponent implements OnInit {
         });
       }
     });
+  }
+
+  protected getPosterUrl(posterUrl: string | null | undefined): string {
+    return this.imageService.getPosterUrl(posterUrl);
   }
 }

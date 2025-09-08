@@ -10,8 +10,8 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatMenuModule } from '@angular/material/menu';
 import { Router } from '@angular/router';
 import { catchError, of } from 'rxjs';
-import { AuthService, PurchaseService } from '../../core/services';
-import { Purchase, PurchaseStatus } from '../../core/models';
+import { AuthService, PurchaseService, ImageService } from '../../core/services';
+import { Purchase, PurchaseStatus, PaginatedPurchases } from '../../core/models';
 import { SpinnerComponent } from '../../shared/components';
 
 @Component({
@@ -90,11 +90,7 @@ import { SpinnerComponent } from '../../shared/components';
                       <td mat-cell *matCellDef="let purchase">
                         <div class="movie-info">
                           <div class="movie-poster">
-                            @if (purchase.movie.posterUrl) {
-                              <img [src]="purchase.movie.posterUrl" [alt]="purchase.movie.title" />
-                            } @else {
-                              <mat-icon>movie</mat-icon>
-                            }
+                            <img [src]="getPosterUrl(purchase.movie.posterUrl)" [alt]="purchase.movie.title" />
                           </div>
                           <div class="movie-details">
                             <h4>{{purchase.movie.title}}</h4>
@@ -368,6 +364,7 @@ import { SpinnerComponent } from '../../shared/components';
 export class UserProfileComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly purchaseService = inject(PurchaseService);
+  private readonly imageService = inject(ImageService);
   private readonly router = inject(Router);
 
   protected readonly loading = signal(false);
@@ -382,11 +379,21 @@ export class UserProfileComponent implements OnInit {
 
   private loadUserPurchases(): void {
     this.loading.set(true);
-    
-    // For now, we'll use mock data since the backend might not have purchase endpoints yet
-    // In a real implementation, you would call: this.purchaseService.getUserPurchases()
-    this.purchases.set([]);
-    this.loading.set(false);
+    console.log('🔄 Loading user purchases...');
+    this.purchaseService.getUserPurchases().subscribe({
+      next: (purchases) => {
+        console.log('✅ Purchases:', purchases);
+        this.purchases.set(purchases || []);
+        this.loading.set(false);
+      },
+      error: (error) => {
+        console.error('❌ Error loading user purchases:', error);
+        if (error?.status === 401 || error?.status === 403) {
+          this.purchases.set([]);
+        }
+        this.loading.set(false);
+      }
+    });
   }
 
   protected getStatusLabel(status: PurchaseStatus): string {
@@ -423,5 +430,9 @@ export class UserProfileComponent implements OnInit {
 
   protected navigateToHome(): void {
     this.router.navigate(['/']);
+  }
+
+  protected getPosterUrl(posterUrl: string | null | undefined): string {
+    return this.imageService.getPosterUrl(posterUrl);
   }
 }

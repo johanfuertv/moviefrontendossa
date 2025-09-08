@@ -100,7 +100,7 @@ import { Customer, PaginatedCustomers } from '../../../core/models';
 
                 <ng-container matColumnDef="actions">
                   <th mat-header-cell *matHeaderCellDef>Acciones</th>
-                  <td mat-cell *matCellDef="let customer">
+                  <td mat-cell *matCellDef="let customer" class="actions-cell">
                     @if (customer.active) {
                       <button 
                         mat-icon-button 
@@ -109,6 +109,15 @@ import { Customer, PaginatedCustomers } from '../../../core/models';
                         title="Deshabilitar cliente"
                       >
                         <mat-icon>block</mat-icon>
+                      </button>
+                    } @else {
+                      <button 
+                        mat-icon-button 
+                        color="primary" 
+                        (click)="enableCustomer(customer)" 
+                        title="Habilitar cliente"
+                      >
+                        <mat-icon>check_circle</mat-icon>
                       </button>
                     }
                   </td>
@@ -188,6 +197,12 @@ import { Customer, PaginatedCustomers } from '../../../core/models';
       color: white !important;
     }
 
+    .actions-cell {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
     .loading-container {
       display: flex;
       justify-content: center;
@@ -248,16 +263,18 @@ export class CustomerManagementComponent implements OnInit {
       this.searchControl.value || undefined
     ).subscribe({
       next: (customers) => {
+        console.log('Customers loaded successfully:', customers);
         this.customers.set(customers);
         this.loading.set(false);
       },
       error: (error) => {
         console.error('Error loading customers:', error);
         this.loading.set(false);
-        this.snackBar.open('Error al cargar clientes', 'Cerrar', {
-          duration: 3000,
-          panelClass: ['error-snackbar']
-        });
+        this.snackBar.open(
+          error.message || 'Error al cargar clientes. Verifica la consola para más detalles.',
+          'Cerrar',
+          { duration: 5000, panelClass: ['error-snackbar'] }
+        );
       }
     });
   }
@@ -280,7 +297,28 @@ export class CustomerManagementComponent implements OnInit {
         },
         error: (error) => {
           this.snackBar.open(
-            error.error?.message || 'Error al deshabilitar el cliente',
+            error.message || 'Error al deshabilitar el cliente',
+            'Cerrar',
+            { duration: 5000, panelClass: ['error-snackbar'] }
+          );
+        }
+      });
+    }
+  }
+
+  protected enableCustomer(customer: Customer): void {
+    if (confirm(`¿Estás seguro de que deseas habilitar al cliente "${customer.firstName} ${customer.lastName}"?`)) {
+      this.customerService.enableCustomer(customer.id).subscribe({
+        next: () => {
+          this.snackBar.open('Cliente habilitado exitosamente', 'Cerrar', {
+            duration: 3000,
+            panelClass: ['success-snackbar']
+          });
+          this.loadCustomers();
+        },
+        error: (error) => {
+          this.snackBar.open(
+            error.message || 'Error al habilitar el cliente',
             'Cerrar',
             { duration: 5000, panelClass: ['error-snackbar'] }
           );

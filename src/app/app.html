@@ -22,17 +22,7 @@
     
     <span class="spacer"></span>
     
-    <!-- Debug Section (temporary) -->
-    <div class="debug-section" style="margin-right: 20px; font-size: 12px; color: #666; background: #f0f0f0; padding: 5px; border-radius: 3px;">
-      <strong>DEBUG:</strong><br>
-      Auth: {{isAuthenticated() ? 'YES' : 'NO'}}<br>
-      User: {{currentUser()?.firstName || 'NONE'}}<br>
-      Admin: {{isAdmin() ? 'YES' : 'NO'}}<br>
-      Raw: {{currentUser() | json}}<br>
-      <button mat-button color="primary" (click)="refreshAuth()" style="font-size: 10px; margin-top: 5px;">
-        🔄 Refresh Auth
-      </button>
-    </div>
+
     
     <!-- User Section -->
     <div class="user-section">

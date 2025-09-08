@@ -41,11 +41,7 @@ export class App {
     });
   }
 
-  // Método de debug para forzar actualización
-  protected refreshAuth(): void {
-    console.log('Manual refresh triggered');
-    this.authService.checkAuthState();
-  }
+
 
   navigateToHome(): void {
     this.router.navigate(['/']);
